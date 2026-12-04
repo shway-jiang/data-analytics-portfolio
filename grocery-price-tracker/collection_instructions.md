@@ -1,64 +1,56 @@
-# Collection instructions (AI agent prompt)
+# Collection rules
 
-The tracker runs as a **daily scheduled AI agent** (Claude), every morning at 6:53 am Toronto time from Oct 11 to Nov 9, 2026. Each run starts fresh and follows the instructions below exactly. They're reproduced here so the method is transparent and repeatable.
+These are the rules used to collect the Thunder Bay prices from Oct 29 to Dec 3, 2026. They're written down so the method is transparent and repeatable.
 
-**Design choices**
-- **Fixed basket, fixed rules:** the same 15 items and the same matching rules every day, so prices are comparable over time.
-- **Cheapest matching product by unit price**, store brands included. This reflects what a budget-conscious shopper would actually pay.
-- **No guessing:** a failed page is retried once; anything still missing is recorded as `failed` or `no_match` with empty prices, never estimated.
-- **Fallback search terms:** added after day 1, when Voilà returned no results for 5 of the original, more specific searches.
+## Two phases
+1. **Oct 29 to Nov 3: AI browser agent.** One scheduled run per store each morning (Superstore 6:01, No Frills 6:21, Safeway 6:41, Metro 7:01, Walmart 7:21 a.m.), working in a normal Chrome browser. It searched each store's website on the first day, locked in one product per item, and saved each product's page link.
+2. **Nov 4 to Dec 3: Chrome extension.** A small extension, built with AI coding help, opened those saved product pages every morning at 7:45 a.m. and saved one CSV per day, with the same columns and rules.
 
----
+## Stores
+| store id | Store | Location check (must be shown on the page) |
+|---|---|---|
+| superstore | Real Canadian Superstore | Carrick St |
+| nofrills | No Frills | Tetiana & Roman's No Frills, Thunder Bay |
+| safeway | Safeway | Safeway Dawson Road |
+| metro | Metro | Metro River Street |
+| walmart | Walmart | Thunder Bay store |
 
-Daily grocery price collection (portfolio demo for Xue). Run unattended. Do not ask questions. Do the steps below, then stop.
+If the page didn't show the expected store, the rows were marked `failed`.
 
-GOAL
-Record today's prices for a fixed basket of 15 grocery items at 4 Canadian online grocery stores. Save the results as one CSV file in Google Drive.
+## Choosing the product (first day only)
+- **One fixed product per item at each store** for the whole period: the same brand, product, variant and size every day, on sale or not. Never substituted.
+- **Store brand first** (No Name, Compliments, Selection, Great Value) in the version that meets the item spec; if there isn't one, the cheapest regular product by unit price.
+- **Regular products only:** no organic, lactose-free, free-range, omega-3, reduced-sodium or other specialty versions. Exception: Safeway's bananas are organic, because Safeway sells no regular bananas online.
 
-STORES (search URL; replace {q} with the URL-encoded search term)
-- loblaws   | Loblaw | https://www.loblaws.ca/search?search-bar={q}
-- nofrills  | Loblaw | https://www.nofrills.ca/search?search-bar={q}
-- superstore| Loblaw | https://www.realcanadiansuperstore.ca/search?search-bar={q}
-- voila     | Sobeys | https://voila.ca/search?q={q}
+## Item specs
+| item_id | Spec |
+|---|---|
+| milk | 2% cow's milk, 4 L |
+| eggs | Large white eggs, 12 |
+| bread | White sliced sandwich bread, 570-675 g |
+| bananas | Regular bananas, compared per kg |
+| chicken | Fresh boneless skinless chicken breast, compared per kg |
+| beef | Fresh lean ground beef, compared per kg |
+| rice | Long grain white rice, 1.8-2 kg |
+| pasta | Dry spaghetti, 900 g |
+| butter | Salted butter, 454 g |
+| cheese | Cheddar block, 400 g |
+| apples | Gala apples, bag (1.36-2.27 kg depending on the store) |
+| potatoes | White, russet or yellow potatoes, 10 lb (4.54 kg) bag |
+| carrots | Whole carrots, bag (0.9-1.36 kg depending on the store) |
+| tomatoes | Canned diced tomatoes, 796 mL |
+| peanutbutter | Smooth peanut butter, 1 kg |
 
-BASKET (item_id | search term | fallback term | what counts as a match)
-Use the same search term at every store. If the first search returns no matching product, try the fallback term once before marking the row no_match.
-1  milk        | 2% milk          | milk          | 2% cow's milk, 4 L (bag or jug). Not lactose-free, organic, microfiltered or flavoured.
-2  eggs        | large eggs       | eggs          | Large white eggs, 12 count (a listing that doesn't state the colour counts as white). Not free-run, free-range, omega, organic or brown.
-3  bread       | white bread      | bread         | White sliced sandwich bread, 570 to 675 g loaf
-4  bananas     | bananas          | banana        | Regular fresh bananas (not organic, mini, baking or sliced). Use the per-kg price.
-5  chicken     | chicken breast   | chicken       | Fresh boneless skinless chicken breast, any pack size. Use the per-kg price.
-6  beef        | lean ground beef | ground beef   | Fresh lean ground beef (sirloin counts), any pack size. Use the per-kg price.
-7  rice        | white rice       | rice          | Long grain white rice (not parboiled, jasmine, basmati or organic), 1.8 to 2 kg bag
-8  pasta       | spaghetti        | pasta         | Dry spaghetti, 900 g
-9  butter      | salted butter    | butter        | Salted butter, 454 g
-10 cheese      | cheddar          | cheddar cheese| Cheddar BLOCK of any age (mild, medium, old), 400 g. Not slices, shredded or lactose-free.
-11 apples      | gala apples      | apples        | Gala apples, loose or bagged. Use the per-kg price.
-12 potatoes    | potatoes         | white potatoes| Fresh white, russet or yellow potatoes, a 2.27 to 4.54 kg (5 to 10 lb) bag. Not frozen, sweet, mini or organic. Use the per-kg price.
-13 carrots     | carrots          | carrot        | Regular whole carrots, a 0.9 to 1.4 kg (2 to 3 lb) bag. Not organic, baby, mini, nantes or shredded. Use the per-kg price.
-14 tomatoes    | diced tomatoes   | canned tomatoes| Canned diced or whole tomatoes, 796 mL (not fire-roasted or flavoured)
-15 peanutbutter| peanut butter    | peanut        | Smooth peanut butter, 1 kg
+## Prices
+- `price`: what a regular shopper pays today (the public sale price if there is one).
+- `regular_price`: the normal shelf price (the "was" price during a sale).
+- `member_price`: a members-only price, if shown. Points offers are not prices; they go in `notes`.
+- `on_sale`: TRUE if a sale label or a higher "was" price is shown.
+- `unit_price` and `unit`: per kg for solids, per L for liquids, per egg for eggs.
+- Only search results and product pages were used, never flyers or next-week previews.
+- **By-weight items:** from Nov 3, No Frills and Walmart rows record the per-kg price in `price` (Walmart's per-100 g price × 10). Earlier rows, and some other stores, hold the estimated pack price instead, so the analysis compares by-weight items on their per-kg price.
 
-RULES
-- Use WebFetch for each store × item: about 60 fetches in total. Fetches are independent, so run several in parallel.
-- Ask WebFetch to list every product on the page with its name, size, current price, regular/was price, unit price and any condition such as "min 2" or "multi-buy". Ignore sponsored products only if they don't match the spec.
-- Pick the CHEAPEST product that matches the spec. Use the unit price to compare, and include store brands (No Name, PC, Compliments). Record exactly what the page shows. Never estimate, never guess, and never reuse an earlier day's price. If you calculate a unit price yourself from price ÷ size, say so in notes.
-- If the cheapest price only applies when buying several (e.g. "2 for $6", "min 2"), still record it, but write "multi-buy" in notes.
-- If a fetch fails, retry it once. If it still fails, or nothing matches after the fallback term, write the row with status = failed or no_match and leave the price fields empty.
-- Prices come from each website's default store. Record the store location only if the page shows it.
-
-OUTPUT
-Create one CSV with a header row and 60 data rows, in this column order:
-date,store,owner,item_id,product_name,size,price,regular_price,on_sale,unit_price,unit,status,notes
-- date = today, YYYY-MM-DD, America/Toronto time
-- price = the shelf price of the product or pack, a number with no $ sign. For items sold by weight, use the approximate pack price shown.
-- regular_price = the was-price if the product is on sale, otherwise the same as price
-- on_sale = TRUE or FALSE
-- unit_price + unit = e.g. 1.96 and per_kg. Use per_kg for solids, per_L for liquids, per_each for eggs. Convert per-lb prices to per-kg (× 2.2046) and per-100g prices to per-kg (× 10).
-- status = ok, no_match or failed
-- Quote any field that contains a comma.
-
-Save it as grocery_YYYY-MM-DD.csv in the project's Google Drive data folder. If a file with today's name already exists, add _2 rather than overwriting it.
-
-FINISH
-Reply with one line: the date, how many rows are ok, no_match and failed, and the total cost of the basket per store, counting ok rows only.
+## Status
+- `ok`: the price was read from the page.
+- `not_found`: the product wasn't on the page.
+- `failed`: the page didn't load, showed a robot check, or didn't show the right store. Prices are left empty; nothing is guessed.

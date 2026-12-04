@@ -70,6 +70,7 @@ The analysis script is [`analysis/make_charts.py`](analysis/make_charts.py); a s
 - **Nov 4 to Dec 3:** a small Chrome extension, built with AI coding help, opened the same saved product pages every morning at 7:45 a.m. and saved one CSV per day.
 - Prices are what a regular shopper sees online that day. Points offers are not counted as prices.
 - If a page didn't load or the store couldn't be confirmed, the row was marked `failed` rather than guessed.
+- Full rules (stores, item specs, price columns, statuses): [`collection_instructions.md`](collection_instructions.md)
 - Two rows on Oct 29 (Safeway bananas, Walmart carrots) were filled in with prices read on Oct 30, because those products were chosen a day late. They are marked `BACKFILLED` in the notes.
 
 ## Data quality
