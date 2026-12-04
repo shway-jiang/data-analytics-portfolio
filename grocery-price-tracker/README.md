@@ -13,6 +13,26 @@ A personal portfolio project on the cost of living in Thunder Bay, Ontario. The 
 5. **Staples cost about the same everywhere; produce and meat did not.** Milk, eggs and butter were within 6% across stores. Potatoes cost $0.87/kg at Walmart and $1.76/kg at Superstore, No Frills and Safeway.
 6. **Safeway had the deepest sales but the highest regular prices.** Its sales averaged about 36% off, compared with about 22-23% at Superstore and Metro.
 
+## Shopping tip: when other stores beat Walmart
+Walmart is cheapest for the whole basket, but not for every item. Shoppers who buy a few things at a time can save by picking up certain items elsewhere, mostly when they're on sale. The table lists items that were at least 5% cheaper than Walmart on the same day.
+
+| Item | Store | Days cheaper than Walmart | Average saving | Usually on sale? |
+|---|---|---|---|---|
+| Bread | Metro | 36 of 36 | 16% | No, cheaper at its regular price |
+| Canned tomatoes | No Frills | 27 of 35 | 9% | Yes |
+| Apples | Superstore | 20 of 35 | 20% | Mostly |
+| Lean ground beef | Superstore | 18 of 35 | 20% | Mostly |
+| Lean ground beef | Metro | 8 of 33 | 22% | Yes |
+| Chicken breast | Metro | 7 of 36 | 15% | Yes |
+| Chicken breast | Superstore | 7 of 35 | 15% | Not labelled as a sale |
+| Butter | Safeway | 12 of 35 | 16% | Yes |
+| Apples | Safeway | 8 of 35 | 24% | Yes |
+| Carrots | Metro | 6 of 28 | 18% | Yes |
+
+**In practice:** buy most of the basket at Walmart, and check the Thursday flyers for meat, apples and butter at the other stores. Metro's bread was cheaper every day.
+
+How these basket totals compare, if every sale were caught (each item at its lowest price in the period, which can't all be bought on the same day): Superstore $76.02, Metro $76.78, Walmart $78.28, No Frills $86.86, Safeway $87.13. On their best real day, Superstore ($80.69) and Metro ($80.28) came close to Walmart's usual $79.47 but didn't beat it. Full table: [`analysis/cheaper_than_walmart.csv`](analysis/cheaper_than_walmart.csv).
+
 ![Average basket by store](charts/1_basket_by_store.png)
 
 ![Basket over time](charts/2_basket_over_time.png)

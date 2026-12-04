@@ -193,3 +193,19 @@ print("sale depth %:", depth.round(1).to_dict())
 print("price changes total:", len(chg), "thursday:", int(wk["Thursday"]))
 print(med.round(2).loc[["milk", "eggs", "butter", "potatoes"]])
 print(pct.round(0).loc[["milk", "eggs", "butter"]])
+
+# ---- shopping tip: items at least 5% cheaper than Walmart on the same day -------------
+wm = ok[ok["store"] == "walmart"][["date", "item_id", "unit_price"]].rename(columns={"unit_price": "walmart"})
+other = ok[ok["store"] != "walmart"].merge(wm, on=["date", "item_id"])
+other["saving_pct"] = (1 - other["unit_price"] / other["walmart"]) * 100
+tip = (other[other["saving_pct"] >= 5]
+       .groupby(["item_id", "store"])
+       .agg(days_cheaper=("date", "nunique"), avg_saving_pct=("saving_pct", "mean"),
+            share_on_sale=("on_sale", "mean"))
+       .join(other.groupby(["item_id", "store"])["date"].nunique().rename("days_read"))
+       .round(1))
+tip.to_csv(ROOT / "analysis" / "cheaper_than_walmart.csv")
+print(tip)
+best = ok.groupby(["store", "item_id"])["cost"].min().groupby("store").sum().round(2)
+print("every item at its lowest price:", best.to_dict())
+print("cheapest real day:", basket.groupby("store")["cost"].min().round(2).to_dict())
